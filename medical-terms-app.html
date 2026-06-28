@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🩺 의학용어 박사</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #1A56DB;
+  --blue-light: #E8F0FE;
+  --blue-dark: #1240A8;
+  --green: #0E9F6E;
+  --green-light: #DEF7EC;
+  --red: #F05252;
+  --red-light: #FDE8E8;
+  --bg: #F9FAFB;
+  --white: #FFFFFF;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-400: #9CA3AF;
+  --gray-600: #4B5563;
+  --gray-800: #1F2937;
+  --radius: 16px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.10);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  background: var(--bg);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+#header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--blue);
+  color: #fff;
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(26,86,219,0.3);
+}
+#header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+#api-area { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#api-key-input {
+  padding: 8px 12px; border-radius: 10px; border: none;
+  font-size: 15px; width: 200px; background: rgba(255,255,255,0.15);
+  color: #fff; outline: none;
+}
+#api-key-input::placeholder { color: rgba(255,255,255,0.65); }
+#api-key-input:focus { background: rgba(255,255,255,0.25); }
+#save-api-btn {
+  padding: 8px 16px; background: #fff; color: var(--blue);
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; min-height: 38px;
+  transition: background 0.15s;
+}
+#save-api-btn:hover { background: var(--blue-light); }
+#api-status { font-size: 14px; white-space: nowrap; }
+
+/* ===== TABS ===== */
+#tab-nav {
+  background: #fff;
+  border-bottom: 2px solid var(--gray-200);
+  display: flex; overflow-x: auto;
+  position: sticky; top: 62px; z-index: 99;
+}
+#tab-nav::-webkit-scrollbar { height: 0; }
+.tab-btn {
+  flex: 1; min-width: 100px; padding: 14px 10px;
+  background: none; border: none; cursor: pointer;
+  font-size: 16px; font-weight: 600; color: var(--gray-600);
+  border-bottom: 3px solid transparent; transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--blue); background: var(--blue-light); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: var(--blue-light); }
+
+/* ===== VIEWS ===== */
+.view { display: none; padding: 24px 20px; max-width: 1100px; margin: 0 auto; animation: fadeIn 0.2s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== HOME VIEW ===== */
+.hero {
+  background: linear-gradient(135deg, var(--blue) 0%, #3B82F6 100%);
+  color: #fff; border-radius: var(--radius); padding: 40px 32px;
+  text-align: center; margin-bottom: 24px;
+}
+.hero h2 { font-size: 32px; font-weight: 900; margin-bottom: 10px; }
+.hero p { font-size: 17px; opacity: 0.88; }
+
+.stats-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.stat-card {
+  flex: 1; min-width: 140px; background: #fff; border-radius: var(--radius);
+  padding: 20px 16px; text-align: center; box-shadow: var(--shadow-sm);
+}
+.stat-card .stat-num { font-size: 30px; font-weight: 900; color: var(--blue); }
+.stat-card .stat-label { font-size: 15px; color: var(--gray-600); margin-top: 4px; }
+
+.filter-area { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-btn {
+  padding: 8px 18px; border-radius: 20px; border: 2px solid var(--gray-200);
+  background: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; color: var(--gray-600);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--blue); color: #fff; border-color: var(--blue);
+}
+
+.terms-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.term-card {
+  background: #fff; border-radius: var(--radius); padding: 20px 18px;
+  box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 2px solid transparent;
+}
+.term-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--blue-light); }
+.term-card .term-emoji { font-size: 36px; margin-bottom: 10px; display: block; }
+.term-card .term-en { font-size: 18px; font-weight: 800; color: var(--gray-800); }
+.term-card .term-ko { font-size: 15px; color: var(--gray-600); margin-top: 4px; }
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; background: var(--blue-light);
+  color: var(--blue); margin-top: 8px;
+}
+
+/* ===== MODAL ===== */
+#modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(2px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+#modal-overlay.open { display: flex; }
+#modal-box {
+  background: #fff; border-radius: var(--radius); padding: 36px 32px;
+  max-width: 480px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  position: relative; animation: fadeIn 0.2s ease;
+}
+#modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--gray-100); border: none; border-radius: 50%;
+  width: 36px; height: 36px; font-size: 18px; cursor: pointer; line-height: 36px;
+}
+#modal-emoji { font-size: 60px; display: block; margin-bottom: 12px; }
+#modal-en { font-size: 30px; font-weight: 900; color: var(--gray-800); }
+#modal-ko { font-size: 22px; color: var(--gray-600); margin: 6px 0 12px; }
+.modal-btn {
+  display: block; width: 100%; padding: 16px; border: none; border-radius: 12px;
+  font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 12px;
+  min-height: 52px; transition: opacity 0.15s;
+}
+.modal-btn:hover { opacity: 0.88; }
+.modal-btn-ai { background: var(--blue); color: #fff; }
+.modal-btn-quiz { background: var(--green-light); color: var(--green); }
+
+/* ===== FLASHCARD VIEW ===== */
+#fc-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+#fc-controls select, #fc-dir-toggle {
+  padding: 10px 16px; border-radius: 10px; border: 2px solid var(--gray-200);
+  font-size: 16px; background: #fff; color: var(--gray-800); cursor: pointer;
+  min-height: 48px;
+}
+#fc-dir-toggle { font-weight: 700; background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+
+.progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.progress-label { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.progress-bar-wrap { flex: 1; background: var(--gray-200); border-radius: 99px; height: 10px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--blue); border-radius: 99px; transition: width 0.3s; }
+
+.fc-scene {
+  perspective: 900px; width: 100%; max-width: 500px; margin: 0 auto 24px;
+  height: 240px; cursor: pointer;
+}
+.fc-card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+}
+.fc-card-inner.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; border-radius: var(--radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: var(--shadow); padding: 24px;
+}
+.fc-front { background: linear-gradient(135deg, #fff 60%, var(--blue-light)); border: 2px solid var(--blue-light); }
+.fc-back { background: linear-gradient(135deg, var(--green-light) 60%, #fff); border: 2px solid var(--green); transform: rotateY(180deg); }
+.fc-emoji { font-size: 64px; margin-bottom: 10px; }
+.fc-term { font-size: 34px; font-weight: 900; color: var(--gray-800); text-align: center; }
+.fc-hint { font-size: 14px; color: var(--gray-400); margin-top: 10px; }
+.fc-ko { font-size: 30px; font-weight: 900; color: var(--green); text-align: center; }
+.fc-cat { font-size: 15px; color: var(--gray-600); margin-top: 10px; }
+
+.fc-btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.fc-btn {
+  padding: 14px 28px; border-radius: 12px; border: none;
+  font-size: 17px; font-weight: 700; cursor: pointer; min-height: 52px;
+  transition: all 0.15s;
+}
+.fc-btn-nav { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+.fc-btn-nav:hover { background: var(--blue-light); }
+.fc-btn-shuffle { background: var(--blue); color: #fff; }
+.fc-btn-shuffle:hover { background: var(--blue-dark); }
+
+#fc-ai-btn {
+  position: fixed; bottom: 28px; right: 28px; z-index: 50;
+  background: var(--green); color: #fff; border: none; border-radius: 28px;
+  padding: 14px 22px; font-size: 16px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(14,159,110,0.35);
+  transition: all 0.15s; display: none;
+}
+#fc-ai-btn:hover { background: #0B8A5E; transform: translateY(-2px); }
+
+/* ===== QUIZ VIEW ===== */
+#quiz-setup { max-width: 520px; margin: 0 auto; }
+#quiz-setup h2 { font-size: 26px; font-weight: 900; margin-bottom: 24px; }
+.quiz-setting { background: #fff; border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.quiz-setting h3 { font-size: 17px; font-weight: 700; margin-bottom: 14px; color: var(--gray-600); }
+.radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+.radio-group label {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 10px; border: 2px solid var(--gray-200);
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  background: #fff;
+}
+.radio-group input[type=radio] { display: none; }
+.radio-group input[type=radio]:checked + span { color: var(--blue); }
+.radio-group label:has(input:checked) { border-color: var(--blue); background: var(--blue-light); }
+
+#quiz-cat-select { padding: 10px 16px; border-radius: 10px; border: 2px solid var(--gray-200); font-size: 16px; background: #fff; min-height: 48px; width: 100%; }
+
+#start-quiz-btn {
+  display: block; width: 100%; padding: 20px; border: none; border-radius: 14px;
+  background: var(--blue); color: #fff; font-size: 20px; font-weight: 900;
+  cursor: pointer; margin-top: 8px; min-height: 60px; transition: all 0.15s;
+}
+#start-quiz-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+
+#quiz-play { display: none; }
+.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.quiz-num { font-size: 20px; font-weight: 800; }
+.quiz-score { font-size: 18px; font-weight: 700; color: var(--green); }
+
+.quiz-card {
+  background: #fff; border-radius: var(--radius); padding: 36px 28px;
+  text-align: center; box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.quiz-emoji { font-size: 64px; margin-bottom: 16px; }
+.quiz-question { font-size: 32px; font-weight: 900; color: var(--gray-800); }
+.quiz-dir-hint { font-size: 15px; color: var(--gray-400); margin-top: 8px; }
+
+.quiz-choices { display: flex; flex-direction: column; gap: 12px; }
+.choice-btn {
+  width: 100%; padding: 18px 20px; border-radius: 12px;
+  border: 2px solid var(--gray-200); background: #fff;
+  font-size: 18px; font-weight: 600; cursor: pointer; text-align: left;
+  min-height: 56px; transition: all 0.15s; color: var(--gray-800);
+}
+.choice-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
+.choice-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+.choice-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.choice-btn:disabled { cursor: not-allowed; }
+
+#quiz-result { display: none; max-width: 580px; margin: 0 auto; }
+.result-card { background: #fff; border-radius: var(--radius); padding: 36px 28px; text-align: center; box-shadow: var(--shadow); margin-bottom: 20px; }
+.result-score { font-size: 64px; font-weight: 900; color: var(--blue); }
+.result-msg { font-size: 22px; font-weight: 700; margin-top: 12px; }
+.wrong-list { margin-top: 20px; text-align: left; }
+.wrong-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 16px; border-radius: 12px;
+  background: var(--red-light); margin-bottom: 10px; flex-wrap: wrap;
+}
+.wrong-item-info { font-size: 16px; font-weight: 600; }
+.wrong-item-info span { color: var(--gray-600); font-weight: 400; margin-left: 6px; }
+.ask-ai-btn {
+  padding: 8px 14px; border-radius: 8px; border: none;
+  background: var(--blue); color: #fff; font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; min-height: 36px;
+}
+.ask-ai-btn:hover { background: var(--blue-dark); }
+#restart-quiz-btn {
+  display: block; width: 100%; padding: 18px; border: none; border-radius: 14px;
+  background: var(--gray-200); color: var(--gray-800); font-size: 18px; font-weight: 700;
+  cursor: pointer; margin-top: 16px; min-height: 56px; transition: all 0.15s;
+}
+#restart-quiz-btn:hover { background: var(--gray-300); }
+
+/* ===== AI VIEW ===== */
+#ai-view { padding-bottom: 0; }
+#ai-view .view-inner { max-width: 760px; margin: 0 auto; }
+.ai-header { margin-bottom: 16px; }
+.ai-header h2 { font-size: 26px; font-weight: 900; }
+.ai-header p { font-size: 16px; color: var(--gray-600); margin-top: 4px; }
+
+#api-warning {
+  display: none; background: #FFF3CD; border: 2px solid #F59E0B;
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
+  font-size: 16px; font-weight: 600; color: #92400E;
+}
+
+.quick-btns-wrap { overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+.quick-btns { display: flex; gap: 8px; width: max-content; }
+.quick-btn {
+  padding: 10px 18px; border-radius: 20px; border: 2px solid var(--blue);
+  background: var(--blue-light); color: var(--blue); font-size: 15px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s; min-height: 44px;
+}
+.quick-btn:hover { background: var(--blue); color: #fff; }
+
+#chat-area {
+  height: calc(100vh - 380px); min-height: 280px;
+  overflow-y: auto; padding: 16px; background: var(--gray-100);
+  border-radius: var(--radius); margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.bubble-wrap { display: flex; align-items: flex-end; gap: 8px; }
+.bubble-wrap.user { flex-direction: row-reverse; }
+.bubble-avatar {
+  width: 36px; height: 36px; border-radius: 50%; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; background: var(--blue-light);
+}
+.bubble {
+  max-width: 75%; padding: 14px 18px; border-radius: 18px;
+  font-size: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+}
+.bubble.ai { background: #fff; border: 2px solid var(--gray-200); border-bottom-left-radius: 4px; }
+.bubble.user { background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.loading { color: var(--gray-400); font-style: italic; }
+
+#chat-input-row {
+  display: flex; gap: 10px;
+  background: #fff; border-radius: var(--radius);
+  padding: 12px; box-shadow: var(--shadow-sm);
+  position: sticky; bottom: 0;
+}
+#chat-input {
+  flex: 1; border: 2px solid var(--gray-200); border-radius: 10px;
+  padding: 12px 16px; font-size: 17px; outline: none; resize: none;
+  min-height: 52px; max-height: 120px; font-family: inherit;
+  transition: border-color 0.15s;
+}
+#chat-input:focus { border-color: var(--blue); }
+#send-btn {
+  padding: 12px 22px; background: var(--blue); color: #fff;
+  border: none; border-radius: 10px; font-size: 18px; font-weight: 700;
+  cursor: pointer; min-height: 52px; transition: all 0.15s;
+}
+#send-btn:hover:not(:disabled) { background: var(--blue-dark); }
+#send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--gray-800); color: #fff; padding: 12px 24px; border-radius: 30px;
+  font-size: 17px; font-weight: 600; opacity: 0; transition: all 0.25s; z-index: 500;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  #header h1 { font-size: 18px; }
+  #api-key-input { width: 130px; }
+  .hero h2 { font-size: 24px; }
+  .terms-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .fc-term { font-size: 26px; }
+  .quiz-question { font-size: 24px; }
+}
+@media (max-width: 480px) {
+  #header { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  #api-key-input { width: 110px; font-size: 13px; }
+  .view { padding: 16px 12px; }
+  .hero { padding: 28px 18px; }
+  .hero h2 { font-size: 20px; }
+  .stats-row { gap: 10px; }
+  .stat-card .stat-num { font-size: 24px; }
+  #fc-ai-btn { bottom: 16px; right: 16px; padding: 12px 16px; font-size: 14px; }
+  .tab-btn { font-size: 14px; padding: 12px 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <h1>🩺 의학용어 박사</h1>
+  <div id="api-area">
+    <input type="password" id="api-key-input" placeholder="Gemini API 키 입력" autocomplete="off">
+    <button id="save-api-btn">저장</button>
+    <span id="api-status"></span>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<nav id="tab-nav">
+  <button class="tab-btn active" data-tab="home">🏠 홈</button>
+  <button class="tab-btn" data-tab="flashcard">🃏 플래시카드</button>
+  <button class="tab-btn" data-tab="quiz">✏️ 퀴즈</button>
+  <button class="tab-btn" data-tab="ai">🤖 AI 교수</button>
+</nav>
+
+<!-- ======================== HOME VIEW ======================== -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <h2>의학용어, 이제 쉽게 배워요! 🎓</h2>
+    <p>대한의사협회 의학용어집 제6판 기반 · AI 교수와 함께</p>
+  </div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="filter-area" id="filter-area"></div>
+  <div class="terms-grid" id="terms-grid"></div>
+</div>
+
+<!-- ======================== FLASHCARD VIEW ======================== -->
+<div id="view-flashcard" class="view">
+  <div id="fc-controls">
+    <select id="fc-cat-select"><option value="전체">전체 카테고리</option></select>
+    <button id="fc-dir-toggle">영문 → 한글</button>
+  </div>
+  <div class="progress-row">
+    <span class="progress-label" id="fc-progress-label">1 / 0장</span>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="fc-progress-bar" style="width:0%"></div></div>
+  </div>
+  <div class="fc-scene" id="fc-scene" onclick="flipCard()">
+    <div class="fc-card-inner" id="fc-card-inner">
+      <div class="fc-face fc-front">
+        <span class="fc-emoji" id="fc-front-emoji">🩺</span>
+        <span class="fc-term" id="fc-front-term">Loading...</span>
+        <span class="fc-hint">클릭해서 뒤집기 👆</span>
+      </div>
+      <div class="fc-face fc-back">
+        <span class="fc-ko" id="fc-back-ko">—</span>
+        <span class="fc-cat" id="fc-back-cat">—</span>
+      </div>
+    </div>
+  </div>
+  <div class="fc-btn-row">
+    <button class="fc-btn fc-btn-nav" onclick="fcPrev()">← 이전</button>
+    <button class="fc-btn fc-btn-shuffle" onclick="fcShuffle()">🔀 섞기</button>
+    <button class="fc-btn fc-btn-nav" onclick="fcNext()">→ 다음</button>
+  </div>
+  <button id="fc-ai-btn" onclick="fcAskAI()">🤖 이 단어 AI에게 물어보기</button>
+</div>
+
+<!-- ======================== QUIZ VIEW ======================== -->
+<div id="view-quiz" class="view">
+  <!-- Setup -->
+  <div id="quiz-setup">
+    <h2>✏️ 퀴즈 설정</h2>
+    <div class="quiz-setting">
+      <h3>문제 수</h3>
+      <div class="radio-group" id="rg-count">
+        <label><input type="radio" name="qcount" value="10" checked><span>10문제</span></label>
+        <label><input type="radio" name="qcount" value="20"><span>20문제</span></label>
+        <label><input type="radio" name="qcount" value="all"><span>전체</span></label>
+      </div>
+    </div>
+    <div class="quiz-setting">
+      <h3>퀴즈 방향</h3>
+      <div class="radio-group" id="rg-dir">
+        <label><input type="radio" name="qdir" value="en2ko" checked><span>영문 → 한글</span></label>
+        <label><input type="radio" name="qdir" value="ko2en"><span>한글 → 영문</span></label>
+      </div>
+    </div>
+    <div class="quiz-setting">
+      <h3>카테고리</h3>
+      <select id="quiz-cat-select"><option value="전체">전체 카테고리</option></select>
+    </div>
+    <button id="start-quiz-btn" onclick="startQuiz()">퀴즈 시작! 🚀</button>
+  </div>
+
+  <!-- Play -->
+  <div id="quiz-play">
+    <div class="quiz-header">
+      <span class="quiz-num" id="quiz-num-label">문제 1/10</span>
+      <span class="quiz-score" id="quiz-score-label">점수: 0</span>
+    </div>
+    <div class="progress-row">
+      <div class="progress-bar-wrap" style="flex:1"><div class="progress-bar" id="quiz-progress-bar" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-emoji" id="quiz-emoji">🩺</div>
+      <div class="quiz-question" id="quiz-question">—</div>
+      <div class="quiz-dir-hint" id="quiz-dir-hint"></div>
+    </div>
+    <div class="quiz-choices" id="quiz-choices"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="quiz-result">
+    <div class="result-card">
+      <div class="result-score" id="result-score">0/0</div>
+      <div class="result-msg" id="result-msg">—</div>
+    </div>
+    <div class="wrong-list" id="wrong-list"></div>
+    <button id="restart-quiz-btn" onclick="resetQuiz()">처음으로 🔄</button>
+  </div>
+</div>
+
+<!-- ======================== AI VIEW ======================== -->
+<div id="view-ai" class="view" id="ai-view">
+  <div class="view-inner">
+    <div class="ai-header">
+      <h2>🤖 AI 의학용어 교수</h2>
+      <p>어떤 의학용어든 쉽게 설명해드려요!</p>
+    </div>
+    <div id="api-warning">⚠️ 먼저 오른쪽 위에 Gemini API 키를 입력해주세요!</div>
+    <div class="quick-btns-wrap">
+      <div class="quick-btns" id="quick-btns"></div>
+    </div>
+    <div id="chat-area"></div>
+    <div id="chat-input-row">
+      <textarea id="chat-input" placeholder="의학용어를 물어보세요..." rows="1"></textarea>
+      <button id="send-btn" onclick="sendChat()">전송</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModalDirect()">✕</button>
+    <span id="modal-emoji">🩺</span>
+    <div id="modal-en">Term</div>
+    <div id="modal-ko">용어</div>
+    <span class="badge" id="modal-cat">카테고리</span>
+    <button class="modal-btn modal-btn-ai" id="modal-ai-btn">🤖 AI 교수에게 이 용어 설명 요청</button>
+    <button class="modal-btn modal-btn-quiz" onclick="goQuizFromModal()">✏️ 퀴즈에서 이 용어 풀기</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+const TERMS = [
+  { en: "abdomen", ko: "복부(배)", emoji: "🫁", category: "해부학" },
+  { en: "abdominal pain", ko: "복통(배앓이)", emoji: "😣", category: "증상" },
+  { en: "abduction", ko: "벌림(외전)", emoji: "💪", category: "운동학" },
+  { en: "aberrant", ko: "이상-, 미주-", emoji: "⚠️", category: "병리" },
+  { en: "abscission", ko: "절단", emoji: "✂️", category: "수술" },
+  { en: "abscess", ko: "고름집(농양)", emoji: "🔴", category: "병리" },
+  { en: "acne", ko: "여드름", emoji: "😖", category: "피부" },
+  { en: "acute", ko: "급성-", emoji: "⚡", category: "병리" },
+  { en: "adipose", ko: "지방-", emoji: "🧈", category: "해부학" },
+  { en: "adrenaline", ko: "아드레날린", emoji: "💉", category: "약리" },
+  { en: "anatomy", ko: "해부학", emoji: "🦴", category: "해부학" },
+  { en: "anemia", ko: "빈혈", emoji: "🩸", category: "혈액" },
+  { en: "anesthesia", ko: "마취", emoji: "😴", category: "수술" },
+  { en: "antibody", ko: "항체", emoji: "🛡️", category: "면역" },
+  { en: "antigen", ko: "항원", emoji: "🦠", category: "면역" },
+  { en: "aorta", ko: "대동맥", emoji: "❤️", category: "순환기" },
+  { en: "artery", ko: "동맥", emoji: "🩺", category: "순환기" },
+  { en: "arthritis", ko: "관절염", emoji: "🦴", category: "근골격" },
+  { en: "asthma", ko: "천식", emoji: "💨", category: "호흡기" },
+  { en: "atrium", ko: "심방", emoji: "❤️", category: "순환기" },
+  { en: "bacteria", ko: "세균", emoji: "🦠", category: "미생물" },
+  { en: "benign", ko: "양성(악성이 아닌)", emoji: "😊", category: "병리" },
+  { en: "biopsy", ko: "생검(조직검사)", emoji: "🔬", category: "진단" },
+  { en: "blood pressure", ko: "혈압", emoji: "📊", category: "순환기" },
+  { en: "bronchitis", ko: "기관지염", emoji: "🫁", category: "호흡기" },
+  { en: "capillary", ko: "모세혈관", emoji: "🕸️", category: "순환기" },
+  { en: "carcinoma", ko: "암종(상피암)", emoji: "🔴", category: "병리" },
+  { en: "cardiac", ko: "심장-", emoji: "💓", category: "순환기" },
+  { en: "cell", ko: "세포", emoji: "🔵", category: "기초" },
+  { en: "chronic", ko: "만성-", emoji: "📅", category: "병리" },
+  { en: "diagnosis", ko: "진단", emoji: "🔍", category: "진단" },
+  { en: "diaphragm", ko: "가로막(횡격막)", emoji: "🫁", category: "해부학" },
+  { en: "diarrhea", ko: "설사", emoji: "🚽", category: "증상" },
+  { en: "edema", ko: "부종(붓기)", emoji: "💧", category: "증상" },
+  { en: "endoscopy", ko: "내시경(검사)", emoji: "🔦", category: "진단" },
+  { en: "enzyme", ko: "효소", emoji: "⚗️", category: "생화학" },
+  { en: "epidemic", ko: "유행병", emoji: "🌍", category: "공중보건" },
+  { en: "femur", ko: "넙다리뼈(대퇴골)", emoji: "🦵", category: "해부학" },
+  { en: "fever", ko: "열(발열)", emoji: "🌡️", category: "증상" },
+  { en: "fracture", ko: "골절", emoji: "🩹", category: "근골격" },
+  { en: "gene", ko: "유전자", emoji: "🧬", category: "유전학" },
+  { en: "glucose", ko: "포도당", emoji: "🍬", category: "생화학" },
+  { en: "heart rate", ko: "심박수", emoji: "💗", category: "순환기" },
+  { en: "hemoglobin", ko: "헤모글로빈", emoji: "🩸", category: "혈액" },
+  { en: "hepatitis", ko: "간염", emoji: "🫀", category: "소화기" },
+  { en: "hormone", ko: "호르몬", emoji: "⚗️", category: "내분비" },
+  { en: "hypertension", ko: "고혈압", emoji: "📈", category: "순환기" },
+  { en: "immune", ko: "면역-", emoji: "🛡️", category: "면역" },
+  { en: "infection", ko: "감염", emoji: "🦠", category: "미생물" },
+  { en: "inflammation", ko: "염증", emoji: "🔥", category: "병리" },
+  { en: "insulin", ko: "인슐린", emoji: "💉", category: "내분비" },
+  { en: "intestine", ko: "창자(장)", emoji: "🌀", category: "소화기" },
+  { en: "kidney", ko: "콩팥(신장)", emoji: "🫘", category: "해부학" },
+  { en: "larynx", ko: "후두(목청)", emoji: "🗣️", category: "해부학" },
+  { en: "leukemia", ko: "백혈병", emoji: "🩸", category: "혈액" },
+  { en: "ligament", ko: "인대", emoji: "🔗", category: "근골격" },
+  { en: "liver", ko: "간", emoji: "🫀", category: "해부학" },
+  { en: "lung", ko: "폐(허파)", emoji: "🫁", category: "해부학" },
+  { en: "lymph node", ko: "림프절", emoji: "🔵", category: "면역" },
+  { en: "malignant", ko: "악성-", emoji: "⚠️", category: "병리" },
+  { en: "metabolism", ko: "대사(물질대사)", emoji: "⚡", category: "생화학" },
+  { en: "muscle", ko: "근육", emoji: "💪", category: "해부학" },
+  { en: "nausea", ko: "메스꺼움(오심)", emoji: "🤢", category: "증상" },
+  { en: "nerve", ko: "신경", emoji: "⚡", category: "신경" },
+  { en: "neuron", ko: "신경세포(뉴런)", emoji: "🧠", category: "신경" },
+  { en: "obesity", ko: "비만", emoji: "⚖️", category: "내분비" },
+  { en: "organ", ko: "기관(장기)", emoji: "🫀", category: "해부학" },
+  { en: "oxygen", ko: "산소", emoji: "💨", category: "생화학" },
+  { en: "pancreas", ko: "이자(췌장)", emoji: "🫀", category: "해부학" },
+  { en: "pathogen", ko: "병원체", emoji: "🦠", category: "미생물" },
+  { en: "pneumonia", ko: "폐렴", emoji: "🫁", category: "호흡기" },
+  { en: "protein", ko: "단백질", emoji: "🧬", category: "생화학" },
+  { en: "pulse", ko: "맥박", emoji: "💓", category: "순환기" },
+  { en: "reflex", ko: "반사", emoji: "⚡", category: "신경" },
+  { en: "respiration", ko: "호흡", emoji: "💨", category: "호흡기" },
+  { en: "spine", ko: "척추(등뼈)", emoji: "🦴", category: "해부학" },
+  { en: "stomach", ko: "위(밥통)", emoji: "🫃", category: "해부학" },
+  { en: "stroke", ko: "뇌졸중", emoji: "🧠", category: "신경" },
+  { en: "surgery", ko: "수술", emoji: "🔪", category: "수술" },
+  { en: "symptom", ko: "증상", emoji: "📋", category: "진단" },
+  { en: "syndrome", ko: "증후군", emoji: "🔗", category: "병리" },
+  { en: "tendon", ko: "힘줄(건)", emoji: "💪", category: "근골격" },
+  { en: "therapy", ko: "치료(요법)", emoji: "💊", category: "치료" },
+  { en: "thyroid", ko: "갑상샘(갑상선)", emoji: "🦋", category: "내분비" },
+  { en: "tissue", ko: "조직", emoji: "🔬", category: "기초" },
+  { en: "tumor", ko: "종양", emoji: "🔴", category: "병리" },
+  { en: "urine", ko: "소변(오줌)", emoji: "💛", category: "비뇨기" },
+  { en: "vaccine", ko: "백신", emoji: "💉", category: "면역" },
+  { en: "vein", ko: "정맥", emoji: "🔵", category: "순환기" },
+  { en: "ventricle", ko: "심실(뇌실)", emoji: "❤️", category: "순환기" },
+  { en: "virus", ko: "바이러스", emoji: "🦠", category: "미생물" },
+  { en: "white blood cell", ko: "백혈구", emoji: "⬜", category: "혈액" },
+  { en: "wound", ko: "상처(창상)", emoji: "🩹", category: "외상" },
+  { en: "X-ray", ko: "엑스레이(방사선촬영)", emoji: "🩻", category: "진단" }
+];
+
+const SYSTEM_PROMPT = `당신은 '의학용어 박사'라는 친절한 AI 의학용어 교수입니다.
+대한의사협회 의학용어집 제6판을 기반으로 고등학생도 쉽게 이해할 수 있게 설명합니다.
+
+답변 규칙:
+1. 항상 한국어로 답변하세요.
+2. 어려운 전문 용어는 반드시 쉬운 말로 풀어서 설명하세요.
+3. 실생활 예시나 비유를 꼭 포함하세요 (예: "마치 ~처럼", "예를 들어 ~").
+4. 답변 구조:
+   - 첫 줄: 핵심 정의 (한 문장)
+   - 이모지를 활용해 시각적으로 구분
+   - 쉬운 예시 또는 비유
+   - 관련 의학용어 1~2개 추가 소개
+5. 답변 길이는 200~400자 정도로 간결하게 유지하세요.
+6. 친근하고 격려하는 말투를 사용하세요 (~해요, ~예요 체).
+7. 이미지가 없으므로 텍스트로 간단한 도식이나 기호를 사용해 시각적으로 표현하세요.
+   예: [심장] → (혈액 펌프) → [동맥] → [모세혈관] → [정맥] → [심장]
+8. 의학 용어의 영문 어원(라틴어/그리스어 뿌리)을 간단히 설명하면 더 좋습니다.`;
+
+const QUICK_QUESTIONS = [
+  "inflammation이 뭐예요?",
+  "심장 관련 용어 알려줘",
+  "혈액 관련 용어 설명해줘",
+  "의학용어 어원 알려줘",
+  "증상 용어 정리해줘"
+];
+
+// ===================== STATE =====================
+let currentTab = 'home';
+let homeFilter = '전체';
+let modalTerm = null;
+
+// flashcard state
+let fcDeck = [...TERMS];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcDir = 'en2ko'; // en2ko | ko2en
+let fcCat = '전체';
+
+// quiz state
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizDir = 'en2ko';
+let quizWrong = [];
+let quizAnswered = false;
+
+// chat state
+let chatHistory = [];
+
+// ===================== INIT =====================
+function init() {
+  buildStats();
+  buildFilters();
+  renderHome();
+  buildFcCatSelect();
+  buildQuizCatSelect();
+  buildQuickBtns();
+  loadChatHistory();
+  restoreApiStatus();
+  updateApiWarning();
+  setupChatInput();
+  setupTabNav();
+}
+
+function getCategories() {
+  return ['전체', ...Array.from(new Set(TERMS.map(t => t.category))).sort()];
+}
+
+function buildStats() {
+  const cats = new Set(TERMS.map(t => t.category));
+  const row = document.getElementById('stats-row');
+  row.innerHTML = `
+    <div class="stat-card"><div class="stat-num">📚 ${TERMS.length}</div><div class="stat-label">수록 용어</div></div>
+    <div class="stat-card"><div class="stat-num">📂 ${cats.size}</div><div class="stat-label">카테고리</div></div>
+    <div class="stat-card"><div class="stat-num">🤖</div><div class="stat-label">AI 교수 24시간 대기 중</div></div>
+  `;
+}
+
+function buildFilters() {
+  const area = document.getElementById('filter-area');
+  area.innerHTML = getCategories().map(c =>
+    `<button class="filter-btn${c === homeFilter ? ' active' : ''}" onclick="setFilter('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setFilter(cat) {
+  homeFilter = cat;
+  buildFilters();
+  renderHome();
+}
+
+function renderHome() {
+  const grid = document.getElementById('terms-grid');
+  const list = homeFilter === '전체' ? TERMS : TERMS.filter(t => t.category === homeFilter);
+  grid.innerHTML = list.map((t, i) => {
+    const realIdx = TERMS.indexOf(t);
+    return `<div class="term-card" onclick="openModal(${realIdx})">
+      <span class="term-emoji">${t.emoji}</span>
+      <div class="term-en">${t.en}</div>
+      <div class="term-ko">${t.ko}</div>
+      <span class="badge">${t.category}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===================== MODAL =====================
+function openModal(idx) {
+  const t = TERMS[idx];
+  modalTerm = t;
+  document.getElementById('modal-emoji').textContent = t.emoji;
+  document.getElementById('modal-en').textContent = t.en;
+  document.getElementById('modal-ko').textContent = t.ko;
+  document.getElementById('modal-cat').textContent = t.category;
+  document.getElementById('modal-ai-btn').onclick = () => { closeModalDirect(); askAIAboutTerm(t); };
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalTerm = null;
+}
+
+function goQuizFromModal() {
+  closeModalDirect();
+  switchTab('quiz');
+}
+
+// ===================== TABS =====================
+function setupTabNav() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'flashcard') {
+    document.getElementById('fc-ai-btn').style.display = 'block';
+    renderFlashcard();
+  } else {
+    document.getElementById('fc-ai-btn').style.display = 'none';
+  }
+  if (tab === 'ai') updateApiWarning();
+}
+
+// ===================== FLASHCARD =====================
+function buildFcCatSelect() {
+  const sel = document.getElementById('fc-cat-select');
+  getCategories().forEach(c => {
+    if (c === '전체') return;
+    sel.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+  sel.addEventListener('change', () => { fcCat = sel.value; fcIndex = 0; buildFcDeck(); renderFlashcard(); });
+}
+
+function buildFcDeck() {
+  fcDeck = fcCat === '전체' ? [...TERMS] : TERMS.filter(t => t.category === fcCat);
+  fcIndex = 0;
+  fcFlipped = false;
+}
+
+function renderFlashcard() {
+  if (fcDeck.length === 0) buildFcDeck();
+  const t = fcDeck[fcIndex];
+  const card = document.getElementById('fc-card-inner');
+  card.classList.remove('flipped');
+  fcFlipped = false;
+
+  const frontTerm = fcDir === 'en2ko' ? t.en : t.ko;
+  const backTerm = fcDir === 'en2ko' ? t.ko : t.en;
+
+  document.getElementById('fc-front-emoji').textContent = t.emoji;
+  document.getElementById('fc-front-term').textContent = frontTerm;
+  document.getElementById('fc-back-ko').textContent = backTerm;
+  document.getElementById('fc-back-cat').textContent = t.category;
+
+  const total = fcDeck.length;
+  document.getElementById('fc-progress-label').textContent = `${fcIndex + 1} / ${total}장`;
+  document.getElementById('fc-progress-bar').style.width = `${((fcIndex + 1) / total) * 100}%`;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fc-card-inner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcPrev() {
+  if (fcDeck.length === 0) return;
+  fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+  renderFlashcard();
+}
+
+function fcNext() {
+  if (fcDeck.length === 0) return;
+  fcIndex = (fcIndex + 1) % fcDeck.length;
+  renderFlashcard();
+}
+
+function fcShuffle() {
+  for (let i = fcDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+  }
+  fcIndex = 0;
+  renderFlashcard();
+  showToast('🔀 카드가 섞였어요!');
+}
+
+document.getElementById('fc-dir-toggle').addEventListener('click', function() {
+  fcDir = fcDir === 'en2ko' ? 'ko2en' : 'en2ko';
+  this.textContent = fcDir === 'en2ko' ? '영문 → 한글' : '한글 → 영문';
+  renderFlashcard();
+});
+
+function fcAskAI() {
+  if (fcDeck.length === 0) return;
+  const t = fcDeck[fcIndex];
+  askAIAboutTerm(t);
+}
+
+// ===================== QUIZ =====================
+function buildQuizCatSelect() {
+  const sel = document.getElementById('quiz-cat-select');
+  getCategories().forEach(c => {
+    if (c === '전체') return;
+    sel.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+}
+
+function startQuiz() {
+  const countVal = document.querySelector('input[name="qcount"]:checked').value;
+  quizDir = document.querySelector('input[name="qdir"]:checked').value;
+  const catVal = document.getElementById('quiz-cat-select').value;
+
+  let pool = catVal === '전체' ? [...TERMS] : TERMS.filter(t => t.category === catVal);
+  shuffle(pool);
+
+  const count = countVal === 'all' ? pool.length : Math.min(parseInt(countVal), pool.length);
+  quizQuestions = pool.slice(0, count);
+  quizIndex = 0;
+  quizScore = 0;
+  quizWrong = [];
+  quizAnswered = false;
+
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+
+  renderQuizQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function renderQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) { showQuizResult(); return; }
+
+  const t = quizQuestions[quizIndex];
+  const total = quizQuestions.length;
+
+  document.getElementById('quiz-num-label').textContent = `문제 ${quizIndex + 1}/${total}`;
+  document.getElementById('quiz-score-label').textContent = `점수: ${quizScore}`;
+  document.getElementById('quiz-progress-bar').style.width = `${(quizIndex / total) * 100}%`;
+  document.getElementById('quiz-emoji').textContent = t.emoji;
+  document.getElementById('quiz-question').textContent = quizDir === 'en2ko' ? t.en : t.ko;
+  document.getElementById('quiz-dir-hint').textContent = quizDir === 'en2ko' ? '→ 한글 뜻을 고르세요' : '→ 영문 용어를 고르세요';
+
+  const correctAnswer = quizDir === 'en2ko' ? t.ko : t.en;
+  const wrongPool = TERMS.filter(x => x.en !== t.en);
+  shuffle(wrongPool);
+  const wrongs = wrongPool.slice(0, 3).map(x => quizDir === 'en2ko' ? x.ko : x.en);
+  const choices = shuffle_arr([correctAnswer, ...wrongs]);
+
+  quizAnswered = false;
+  const choicesEl = document.getElementById('quiz-choices');
+  choicesEl.innerHTML = choices.map(c =>
+    `<button class="choice-btn" onclick="checkAnswer(this, '${c.replace(/'/g,"\\'")}', '${correctAnswer.replace(/'/g,"\\'")}', ${TERMS.indexOf(t)})">${c}</button>`
+  ).join('');
+}
+
+function shuffle_arr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function checkAnswer(btn, chosen, correct, termIdx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === correct;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    quizScore++;
+    showToast('🎉 정답!');
+    setTimeout(() => { quizIndex++; renderQuizQuestion(); }, 800);
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    showToast(`💡 정답은 "${correct}"이에요`);
+    const t = quizQuestions[quizIndex];
+    quizWrong.push(t);
+    try {
+      const stored = JSON.parse(localStorage.getItem('medterm_wrong') || '[]');
+      if (!stored.includes(t.en)) stored.push(t.en);
+      localStorage.setItem('medterm_wrong', JSON.stringify(stored));
+    } catch(e) {}
+    setTimeout(() => { quizIndex++; renderQuizQuestion(); }, 1500);
+  }
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+
+  const total = quizQuestions.length;
+  const pct = total > 0 ? (quizScore / total) * 100 : 0;
+
+  document.getElementById('result-score').textContent = `${quizScore}/${total}`;
+
+  let msg = '';
+  if (pct >= 90) msg = '🏆 완벽해요! 의학용어 마스터!';
+  else if (pct >= 70) msg = '👏 잘했어요! 조금만 더 복습해봐요!';
+  else msg = '💪 괜찮아요! 오답 노트로 다시 도전!';
+  document.getElementById('result-msg').textContent = msg;
+
+  const wrongListEl = document.getElementById('wrong-list');
+  if (quizWrong.length === 0) {
+    wrongListEl.innerHTML = '<p style="text-align:center;color:var(--green);font-weight:700;margin-top:16px;">오답이 없어요! 완벽합니다! 🎉</p>';
+  } else {
+    wrongListEl.innerHTML = `<h3 style="font-size:18px;font-weight:800;margin-bottom:12px;">❌ 틀린 용어 (${quizWrong.length}개)</h3>` +
+      quizWrong.map(t => `
+        <div class="wrong-item">
+          <div class="wrong-item-info">${t.emoji} <strong>${t.en}</strong><span>→ ${t.ko}</span></div>
+          <button class="ask-ai-btn" onclick="askAIAboutTerm(TERMS.find(x=>x.en==='${t.en.replace(/'/g,"\\'")}'))">🤖 AI에게 물어보기</button>
+        </div>
+      `).join('');
+  }
+}
+
+function resetQuiz() {
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-setup').style.display = 'block';
+}
+
+// ===================== AI CHAT =====================
+function buildQuickBtns() {
+  const wrap = document.getElementById('quick-btns');
+  wrap.innerHTML = QUICK_QUESTIONS.map(q =>
+    `<button class="quick-btn" onclick="sendQuickQuestion('${q.replace(/'/g,"\\'")}')"> ${q}</button>`
+  ).join('');
+}
+
+function setupChatInput() {
+  const input = document.getElementById('chat-input');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+  input.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+  });
+}
+
+function loadChatHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('medterm_chat') || '[]');
+    chatHistory = saved;
+    const chatArea = document.getElementById('chat-area');
+    chatArea.innerHTML = '';
+    if (chatHistory.length === 0) {
+      appendBubble('ai', '안녕하세요! 저는 의학용어 박사 AI 교수예요 🤖\n어떤 의학용어든 쉽게 설명해드릴게요! 궁금한 것을 물어보세요 😊');
+    } else {
+      chatHistory.forEach(m => appendBubble(m.role === 'model' ? 'ai' : 'user', m.parts[0].text, false));
+    }
+  } catch(e) {
+    chatHistory = [];
+  }
+}
+
+function saveChatHistory() {
+  try {
+    const recent = chatHistory.slice(-20);
+    localStorage.setItem('medterm_chat', JSON.stringify(recent));
+  } catch(e) {}
+}
+
+function appendBubble(role, text, scroll = true) {
+  const chatArea = document.getElementById('chat-area');
+  const wrap = document.createElement('div');
+  wrap.className = `bubble-wrap ${role === 'user' ? 'user' : ''}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'bubble-avatar';
+  avatar.textContent = role === 'ai' ? '🤖' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+  bubble.textContent = text;
+
+  if (role === 'ai') {
+    wrap.appendChild(avatar);
+    wrap.appendChild(bubble);
+  } else {
+    wrap.appendChild(bubble);
+    wrap.appendChild(avatar);
+  }
+
+  chatArea.appendChild(wrap);
+  if (scroll) chatArea.scrollTop = chatArea.scrollHeight;
+  return bubble;
+}
+
+function appendLoadingBubble() {
+  const chatArea = document.getElementById('chat-area');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap';
+  wrap.id = 'loading-bubble';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'bubble-avatar';
+  avatar.textContent = '🤖';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ai loading';
+  bubble.textContent = '🤔 교수님이 생각 중...';
+
+  wrap.appendChild(avatar);
+  wrap.appendChild(bubble);
+  chatArea.appendChild(wrap);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeLoadingBubble() {
+  const el = document.getElementById('loading-bubble');
+  if (el) el.remove();
+}
+
+function sendQuickQuestion(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const apiKey = sessionStorage.getItem('gemini_api_key');
+  if (!apiKey) {
+    showToast('⚠️ API 키를 먼저 입력해주세요!');
+    updateApiWarning();
+    return;
+  }
+
+  input.value = '';
+  input.style.height = 'auto';
+  input.disabled = true;
+  document.getElementById('send-btn').disabled = true;
+
+  appendBubble('user', text);
+  chatHistory.push({ role: 'user', parts: [{ text }] });
+
+  appendLoadingBubble();
+
+  try {
+    const contents = chatHistory.map(m => ({ role: m.role, parts: m.parts }));
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
+        })
+      }
+    );
+
+    removeLoadingBubble();
+
+    if (!res.ok) {
+      let errMsg = '연결에 문제가 생겼어요. 다시 시도해주세요.';
+      if (res.status === 401 || res.status === 403) errMsg = 'API 키를 다시 확인해주세요.';
+      else if (res.status === 429) errMsg = '요청이 너무 많아요. 잠시 후 다시 시도해주세요.';
+      appendBubble('ai', '❌ ' + errMsg);
+      chatHistory.pop();
+    } else {
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '죄송해요, 응답을 받지 못했어요.';
+      appendBubble('ai', reply);
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      saveChatHistory();
+    }
+  } catch(e) {
+    removeLoadingBubble();
+    appendBubble('ai', '❌ 연결에 문제가 생겼어요. 네트워크를 확인해주세요.');
+    chatHistory.pop();
+  } finally {
+    input.disabled = false;
+    document.getElementById('send-btn').disabled = false;
+    input.focus();
+  }
+}
+
+function askAIAboutTerm(t) {
+  if (!t) return;
+  switchTab('ai');
+  const question = `'${t.en}'를 고등학생도 이해할 수 있게 설명해줘`;
+  setTimeout(() => {
+    document.getElementById('chat-input').value = question;
+    sendChat();
+  }, 150);
+}
+
+// ===================== API KEY =====================
+document.getElementById('save-api-btn').addEventListener('click', () => {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { showToast('API 키를 입력해주세요.'); return; }
+  sessionStorage.setItem('gemini_api_key', key);
+  document.getElementById('api-status').textContent = '✅ 연결됨';
+  document.getElementById('api-key-input').value = '';
+  updateApiWarning();
+  showToast('✅ API 키가 저장되었어요!');
+});
+
+function restoreApiStatus() {
+  if (sessionStorage.getItem('gemini_api_key')) {
+    document.getElementById('api-status').textContent = '✅ 연결됨';
+  }
+}
+
+function updateApiWarning() {
+  const hasKey = !!sessionStorage.getItem('gemini_api_key');
+  document.getElementById('api-warning').style.display = hasKey ? 'none' : 'block';
+}
+
+// ===================== TOAST =====================
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ===================== START =====================
+init();
+</script>
+</body>
+</html>
